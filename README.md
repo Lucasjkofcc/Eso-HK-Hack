@@ -12,7 +12,7 @@ Por enquanto tem:
 
 1. Clone o repositório:
 
-git clone <url-do-repo>
+git clone https://github.com/Lucasjkofcc/Eso-HK-Hack.git
 cd "Eso HK Hack"
 
 2. Edite o config.ini conforme desejado:
