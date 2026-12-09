@@ -1,99 +1,94 @@
-# ESO HK Hack (em desenvolvimento)
+# ESO HK Hack
 
-Por enquanto tem:
-- Speedhack funcional com toggle e hotkey configurável
+> **Projeto em desenvolvimento.** No momento, o projeto oferece um speedhack com ativação por atalho configurável.
 
 ## Requisitos
 
 - Windows
-- uv instalado
+- [uv](https://docs.astral.sh/uv/)
 
-## Como usar
+## Instalação e uso
 
-1. Clone o repositório:
+1. Clone o repositório e entre na pasta:
 
-git clone https://github.com/Lucasjkofcc/Eso-HK-Hack.git
-cd "Eso HK Hack"
+   ```powershell
+   git clone https://github.com/Lucasjkofcc/Eso-HK-Hack.git
+   cd Eso-HK-Hack
+   ```
 
-2. Edite o config.ini conforme desejado:
+2. Edite o `config.ini` conforme necessário:
 
-[Speedhack]
-processo = elementclient.exe
-arquitetura = x86
-velocidade = 5.0
-atalho_toggle = -
+   ```ini
+   [Speedhack]
+   processo = elementclient.exe
+   arquitetura = x86
+   velocidade = 5.0
+   atalho_toggle = -
+   ```
 
-| Campo | Descrição |
-|---|---|
-| processo | Nome do executável alvo. Deve estar rodando antes de usar o atalho. |
-| arquitetura | x86 para elementclient.exe, x64 para elementclient_64.exe. |
-| velocidade | Multiplicador. 2.5 = 2,5x mais rápido, 0.5 = metade da velocidade. |
-| atalho_toggle | Tecla ou combinação. Ex.: -, f8, ctrl+alt+s. |
+   | Campo | Descrição |
+   | --- | --- |
+   | `processo` | Nome do executável do processo alvo. O processo deve estar aberto quando o atalho for usado. |
+   | `arquitetura` | `x86` para `elementclient.exe` ou `x64` para `elementclient_64.exe`. |
+   | `velocidade` | Multiplicador de velocidade. `2.5` representa 2,5×; `0.5`, metade da velocidade. |
+   | `atalho_toggle` | Tecla ou combinação, como `-`, `f8` ou `ctrl+alt+s`. |
 
-Formatos aceitos no atalho_toggle:
-
-- Modificadores: ctrl, alt, shift, cmd/win
-- Teclas normais: a–z, 0–9, -, =, /, *
-- Teclas especiais: f1–f12, space, tab, enter, esc
-- Combine com +, ex.: ctrl+alt+s
+   O atalho aceita modificadores `ctrl`, `alt`, `shift` e `cmd`/`win`; letras, números e `-`, `=`, `/`, `*`; e teclas especiais como `f1`–`f12`, `space`, `tab`, `enter` e `esc`. Combine as teclas com `+`, por exemplo `ctrl+alt+s`.
 
 3. Gere o executável:
 
-build.bat
+   ```powershell
+   .\build.bat
+   ```
 
-Ou manualmente:
+   O script executa `uv sync` e empacota o programa com PyInstaller. Para fazer o build manualmente:
 
-uv run pyinstaller --onefile --name speedhack --collect-all xspeedhack main.py
+   ```powershell
+   uv sync
+   uv run pyinstaller --onefile --name speedhack --collect-all xspeedhack --add-data "config.ini;." main.py
+   ```
 
-4. Copie o config.ini para a pasta dist:
+4. (Opcional) Copie o `config.ini` para `dist` para poder editar a configuração sem recompilar:
 
-copy config.ini dist\
+   ```powershell
+   Copy-Item .\config.ini .\dist\
+   ```
 
-5. Execute dist\speedhack.exe.
+   O build também inclui uma cópia padrão da configuração. Se houver um `config.ini` ao lado do executável, ele tem preferência sobre a cópia incluída.
 
-## Como funciona o toggle
+5. Inicie `dist\speedhack.exe` com o processo alvo aberto.
 
-- Aperte o atalho uma vez → ativa a velocidade configurada (ON)
-- Aperte novamente → volta para velocidade normal 1.0x (OFF)
-- O atalho funciona mesmo enquanto outras teclas estão pressionadas (ex.: segurando W)
-- ESC encerra o script
+## Ativação e encerramento
 
-## Erro: "faltando config" / config.ini não encontrado
-
-O config.ini não é empacotado no exe por padrão — isso é intencional, para permitir editar a velocidade e o atalho sem recompilar.
-
-Copie o config.ini para a pasta dist ao lado do speedhack.exe e rode novamente:
-
-copy config.ini dist\
-
-## Erro: ModuleNotFoundError: No module named 'xspeedhack.bin'
-
-O PyInstaller não empacotou os binários do xspeedhack (injector e DLLs). Certifique-se de que o build.bat usa --collect-all xspeedhack:
-
-uv run pyinstaller --onefile --name speedhack --collect-all xspeedhack main.py
+- Pressione o atalho configurado para alternar entre a velocidade definida e a velocidade normal (`1.0×`).
+- O atalho pode ser usado enquanto outras teclas estão pressionadas.
+- Pressione `Esc` para encerrar o programa.
 
 ## Solução de problemas
 
 | Problema | Causa provável | Solução |
-|---|---|---|
-| Não conecta ao processo | elementclient.exe não está rodando | Abra o jogo primeiro e rode o exe novamente |
-| Architecture mismatch | arquitetura no config não corresponde ao processo | Use x86 para elementclient.exe, x64 para elementclient_64.exe |
-| Atalho não dispara | Combinação errada, ou o jogo está capturando a tecla | Ative DEBUG = True no main.py e veja quais teclas o pynput captura |
-| Atalho dispara várias vezes | Flag toggle_armado não está rearmando | Verifique se o on_release está removendo a tecla corretamente (veja o log com DEBUG = True) |
+| --- | --- | --- |
+| Configuração não encontrada | `config.ini` não está ao lado do executável e não há cópia incluída disponível. | Coloque `config.ini` ao lado de `speedhack.exe`. |
+| `ModuleNotFoundError: No module named 'xspeedhack.bin'` | Os arquivos do pacote não foram incluídos no build. | Gere novamente com `--collect-all xspeedhack` ou execute `build.bat`. |
+| Falha ao conectar ao processo | O executável configurado não está aberto ou não corresponde ao nome informado. | Abra o processo e confira o valor de `processo` no `config.ini`. |
+| Erro de arquitetura | `arquitetura` não corresponde à arquitetura do processo. | Use `x86` para `elementclient.exe` ou `x64` para `elementclient_64.exe`. |
+| Atalho não funciona | A combinação está incorreta ou o aplicativo alvo captura a tecla. | Confira `atalho_toggle`; para depuração, altere `DEBUG = False` para `DEBUG = True` em `main.py` e veja as teclas registradas. |
 
 ## Estrutura do projeto
 
-Eso HK Hack/
-├── main.py          # Script principal
-├── config.ini       # Configuração (editável)
-├── build.bat        # Script de build
-├── pyproject.toml   # Dependências (uv)
-├── .venv/           # Ambiente virtual (uv)
-├── build/           # Gerado pelo PyInstaller (ignorar)
-└── dist/
-    ├── speedhack.exe
-    └── config.ini   # Copie manualmente para cá
+```text
+Eso-HK-Hack/
+├── main.py
+├── config.ini
+├── build.bat
+├── pyproject.toml
+├── uv.lock
+├── speedhack.spec
+├── src/
+├── build/             # Arquivos gerados pelo PyInstaller
+└── dist/              # Executável gerado pelo PyInstaller
+```
 
 ## Aviso
 
-Uso apenas para fins educacionais e em programas que você tem autorização para testar. Modificar a memória/tempo de processos de terceiros pode violar os Termos de Serviço do jogo e resultar em banimento. O autor não se responsabiliza pelo uso indevido.
+Use somente em programas e ambientes nos quais você tenha autorização para testar. Alterar o comportamento de processos de terceiros pode violar os termos de serviço do jogo e resultar em banimento. O autor não se responsabiliza pelo uso indevido.
